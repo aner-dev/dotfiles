@@ -1,0 +1,17 @@
+# Cache y temporales
+**/*cache*/
+**/*log*/
+**/node_modules/
+.DS_Store
+
+# Seguridad y Sesiones (NO SUBIR)
+**/.config/gh/
+**/.config/atuin/
+**/.config/keepassxc/
+**/.config/BraveSoftware/
+**/.config/tutanota-desktop/
+.zsh_history
+.python_history
+*.env
+*.pat
+*.token
