@@ -11,6 +11,7 @@ vc() {
     "$HOME/.config/wezterm/wezterm.lua"
     "$HOME/.config/picom/picom.conf"
     "$HOME/.config/qutebrowser/config.py"
+    "$HOME/.config/starship.toml"
   )
   local choice=$(printf "%s\n" "${files[@]}" | fzf --prompt="Edit Config   ")
   [ -n "$choice" ] && nvim "$choice"

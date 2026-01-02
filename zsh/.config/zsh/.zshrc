@@ -5,9 +5,21 @@ setopt dot_glob # include dotfiles
 setopt extended_glob # match ~ # ^ 
 setopt autocd
 
+# compinit
+autoload -Uz compinit && compinit
+
 # cmp opts 
 zstyle ':completion:*' menu select # tab opens cmp menu
+zstyle ':completion:*' completer _expand _complete _approximate
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path "$XDG_CACHE_HOME/zsh/zcompcache"
 
+
+# Ignore dirs 
+zstyle ':completion:*:complete:-command-::*' ignored-patterns '*node_modules*'
+zstyle ':completion:*:*:cd:*:directory-stack' ignored-patterns '..|.'
+
+source <(fzf --zsh)
 
 # vi mode 
 bindkey -v 
@@ -32,8 +44,6 @@ bindkey '^[[C' forward-char
 
 
 
-# compinit
-autoload -Uz compinit && compinit
 
 # plugins
 ZSH_PLUGINS_DIR="$HOME/.config/zsh/plugins/"
@@ -68,8 +78,6 @@ export BAT_CONFIG_DIR="$HOME/.config/bat"
 # source aliases (ALWAYS at the end of the file)
 source $ZDOTDIR/aliases.zsh
 
-eval "$(uv generate-shell-completion zsh)"
-source <(fzf --zsh)
 
 # Docker/Podman/Ollama/AWS
 # containers (docker/podman)
@@ -95,8 +103,9 @@ fi
 eval "$(ast-grep completions)"
 
 # Forzar Tab al final de la config para que nadie lo pise
-bindkey -M viins '^I' expand-or-complete
-bindkey -M emacs '^I' expand-or-complete
+bindkey -M viins '^I' complete-word
+bindkey -M viins '^[[Z' reverse-menu-complete # shift+tab go back in the menu
+bindkey -M emacs '^I' complete-word
 # starship
 eval "$(starship init zsh)"
 
