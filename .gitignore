@@ -18,3 +18,4 @@
 .env_private
 .zcompdump*
 *.zwc
+.zcompdump*
