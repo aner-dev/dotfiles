@@ -1,10 +1,5 @@
 # ~/.config/zsh/.zshrc
 
-# ssh-agent
-if [ -f "$XDG_RUNTIME_DIR/ssh-agent.env" ]; then
-    source "$XDG_RUNTIME_DIR/ssh-agent.env" > /dev/null
-fi
-
 # setopt 
 setopt dot_glob # include dotfiles 
 setopt extended_glob # match ~ # ^ 
