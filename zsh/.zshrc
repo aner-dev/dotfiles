@@ -78,13 +78,6 @@ export BAT_CONFIG_DIR="$HOME/.config/bat"
 # source aliases (ALWAYS at the end of the file)
 source $ZDOTDIR/aliases.zsh
 
-
-# Docker/Podman/Ollama/AWS
-# containers (docker/podman)
-export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock
-export CONTAINERS_STORAGE_ROOT=$HOME/.local/share/containers
-export OLLAMA_MODELS="/home/aner/code/ai/ollama_models"
-
 # fnm
 if [[ -n "$FNM_MULTISHELL_PATH" ]]; then
     # already in PATH, don't do nothing

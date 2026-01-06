@@ -24,7 +24,9 @@ alias vzshrc='nvim ~/.config/zsh/.zshrc'
 alias vz='nvim ~/.config/zsh/.zshrc'
 alias vzp='nvim ~/.zprofile'
 alias vzprofile='nvim ~/.zprofile'
-alias vwez='nvim ~/.config/wezterm/wezterm.lua'
+alias vwhelp='nvim ~/.config/wezterm/README.md'
+alias vwzhelp='nvim ~/.config/wezterm/README.md'
+alias vwzh='nvim ~/.config/wezterm/README.md'
 alias vw='nvim ~/.config/wezterm/wezterm.lua'
 alias vx='nvim ~/.config/x11/xinitrc'
 alias vi3='nvim ~/.config/i3/config'
@@ -48,13 +50,19 @@ alias vd20='pactl set-sink-volume @DEFAULT_SINK@ -20%'
 # browsers
 #alias mullvad='cd ~/.local/share/mullvad-browser && ./start-mullvad-browser.desktop'
 alias ff='fzf'
-alias ob='~/Applications/Obsidian_841ea7c5f03edd057b05517f9c012fe7.AppImage &'
+alias ob='$HOME/.local/bin/obsidian.appimage &'
 alias kp='keepassxc &'
 alias discord='~/app/Discord/discord.desktop &'
-alias tuta='cd ~/Applications/ && ./tutanota-desktop-linux.AppImage'
+alias tuta='$HOME/.local/bin/tutanota-desktop-linux_96c209d0c8b75e2e41d0846f1d4c39b7.AppImage &'
 alias calc='galculator'
 alias cryptomator='cd ~/app/ && ./cryptomator-1.17.1-x86_64.AppImage'
 alias nextcloud='cd ~/app/ && ./Nextcloud-3.17.1-x86_64.AppImage'
+
+# linkedin 
+alias bravelk='brave --app=https://www.linkedin.com/messaging/'
+alias lk='brave --app=https://www.linkedin.com/messaging/'
+alias brave='brave &'
+alias br='brave &'
 
 # path aliases 
 alias path='echo $PATH | tr ":" "\n"'
@@ -70,6 +78,7 @@ alias pacs='doas pacman -Ss'
 alias pacsyu='doas pacman -Syu'
 alias yaysyu='yay -Syu'
 alias yayu='yay -Syu'
+alias yays='yay -Ss'
 
 # browsers 
 alias qt='qutebrowser &'
@@ -98,13 +107,16 @@ alias vpip='cd ~/code/ai/piper/piper-voices/ && nvim sentences.csv'
 
 # git 
 alias gig='git add .gitignore'
-alias gt='git status | bat'
+alias gs='git -c color.status=always status | bat --style=plain'
 alias gsxc='git status | xc'
+alias vgi='v .gitignore'
+alias vignore='v .gitignore'
 
 # astronomer 
 alias aps='astro dev ps'
 alias astro-upclean='bash ~/scripts/astro_podman_cleanup.sh && astro dev start'
 alias astro-up='podman rm -f $(podman ps -aq --filter status=exited) 2>/dev/null || true && astro dev start'
+alias astrorun='astro dev start'
 alias astro-r='astro dev restart'
 alias astro-restart='astro dev restart'
 alias astrorestart='astro dev restart'
@@ -122,4 +134,6 @@ alias astro-ps='astro dev ps'
 # dbt / data build tool 
 alias dbt_run='podman exec -it $(podman ps -qf "name=scheduler") airflow dags trigger gold_layer_dbt_dag && tail -f logs/airflow/dbt.log'
 
-
+# rm-improved
+alias ru='rip --unbury'
+alias rs='rip --seance'

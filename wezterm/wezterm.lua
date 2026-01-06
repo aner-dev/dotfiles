@@ -8,23 +8,30 @@ local config = wezterm.config_builder() ---@type Config
 -- ==========================================================
 -- Status Bar: Shows if there is an active table (e.g.: RESIZE)
 wezterm.on("update-right-status", function(window, _)
+	local workspace = window:active_workspace() -- <- it get the name
 	local active_table = window:active_key_table()
 	local leader_active = window:leader_is_active()
 	local color = "#333333" -- Default color (dark grey)
 	local text = ""
 	local attr = { Intensity = "Bold" }
 
+	-- Dynamic colors per Workspace
+	local ws_color = "#66d9ef" -- Blue for dev
+	if workspace == "system" then
+		ws_color = "#f92672"
+	end -- Pink for system
+
 	if leader_active then
-		color = "#e6db74" -- Yellow when Leader is active
+		color = "#DEB887" -- BurlyWood (Leader is active)
 		text = "       LEADER       "
 	elseif active_table == "resize_pane" then
-		color = "#f92672" -- Pink in resize mode
+		color = "#f92672" -- Pink
 		text = "       RESIZE       "
 	elseif active_table == "copy_mode" then -- ¡Añade esto!
-		color = "#a6e22e" -- Green in copy_mode
+		color = "#8A2BE2" -- Blue violet
 		text = "       COPY         "
 	elseif active_table == "search_mode" then
-		color = "#66d9ef" -- Light Blue in search_mode
+		color = "#7FFFD4" -- Aquamarine
 		text = "       SEARCH       "
 	end
 
@@ -37,6 +44,7 @@ wezterm.on("update-right-status", function(window, _)
 	window:set_right_status(wezterm.format({
 		{ Background = { Color = color } },
 		{ Foreground = { Color = "#1a1b26" } },
+		{ Text = "   " .. workspace .. "  " }, -- Window Icon + name
 		{ Attribute = attr },
 		{ Text = text },
 	}))
@@ -105,7 +113,6 @@ config.keys = {
 	{ key = "l", mods = "ALT", action = act.ActivatePaneDirection("Right") },
 
 	-- CLEAN TERMINAL
-	-- ALT+;
 	{
 		key = ";",
 		mods = "ALT",
@@ -114,36 +121,35 @@ config.keys = {
 			act.SendKey({ key = "L", mods = "CTRL" }),
 		}),
 	},
-	-- B. LEADER MAPPINGS (Prefix: CTRL-a)
-	{ key = "Escape", mods = "LEADER", action = act.Nop },
 
-	-- Core Utilities
+	-- B. LEADER MAPPINGS
+	{ key = "Escape", mods = "LEADER", action = act.Nop },
 	{ key = "[", mods = "LEADER", action = act.ActivateCopyMode },
 	{ key = "s", mods = "LEADER", action = act.QuickSelect },
 	{ key = "/", mods = "LEADER", action = act.Search({ CaseSensitiveString = "" }) },
 
-	-- Pane Management (Splits and Zoom)
+	-- Pane Management
 	{ key = "%", mods = "LEADER|SHIFT", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
 	{ key = '"', mods = "LEADER|SHIFT", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
 	{ key = "z", mods = "LEADER", action = act.TogglePaneZoomState },
 	{ key = "x", mods = "LEADER", action = act.CloseCurrentPane({ confirm = false }) },
 	{ key = "d", mods = "LEADER", action = act.DetachDomain("CurrentPaneDomain") },
 
-	-- Tab Management (Tabs)
+	-- Tab Management
 	{ key = "c", mods = "LEADER", action = act.SpawnTab("CurrentPaneDomain") },
 	{ key = "n", mods = "LEADER", action = act.ActivateTabRelative(1) },
 	{ key = "p", mods = "LEADER", action = act.ActivateTabRelative(-1) },
 
 	-- C. RE-MAPS AND TABLES
-	-- Send real CTRL-a to the terminal by pressing Leader + a
 	{ key = "a", mods = "LEADER|CTRL", action = act.SendKey({ key = "a", mods = "CTRL" }) },
-
-	-- Activate Resize mode
 	{
 		key = "r",
 		mods = "LEADER",
 		action = act.ActivateKeyTable({ name = "resize_pane", one_shot = false }),
 	},
+	{ key = "?", mods = "LEADER", action = act.ActivateCommandPalette },
+
+	-- EDIT SCROLLBACK EN NVIM (Split)
 	{
 		key = "e",
 		mods = "LEADER",
@@ -156,7 +162,6 @@ config.keys = {
 				f:flush()
 				f:close()
 			end
-
 			window:perform_action(
 				act.SplitPane({
 					direction = "Down",
@@ -170,6 +175,82 @@ config.keys = {
 		end),
 	},
 
+	-- EDIT SCROLLBACK EN NVIM (Pestaña nueva)
+	{
+		key = "E",
+		mods = "LEADER|SHIFT",
+		action = wezterm.action_callback(function(window, pane)
+			local text = pane:get_lines_as_text(pane:get_dimensions().scrollback_rows)
+			local name = os.tmpname()
+			local f = io.open(name, "w+")
+			if f then
+				f:write(text)
+				f:flush()
+				f:close()
+			end
+			window:perform_action(
+				act.SpawnCommandInNewTab({
+					args = { "nvim", "-c", "setlocal buftype=nofile bufhidden=wipe noswapfile", name },
+				}),
+				pane
+			)
+			wezterm.sleep_ms(1000)
+			os.remove(name)
+		end),
+	},
+
+	-- WORKSPACES SELECTOR
+	{
+		key = "w", -- Cambiado a 'w' para no chocar con QuickSelect 's'
+		mods = "LEADER",
+		action = act.ShowLauncherArgs({ flags = "FUZZY|WORKSPACES" }),
+	},
+	{
+		key = "(",
+		mods = "LEADER|SHIFT",
+		action = act.SwitchWorkspaceRelative(-1),
+	},
+	{
+		key = ")",
+		mods = "LEADER|SHIFT",
+		action = act.SwitchWorkspaceRelative(1),
+	},
+	-- CREATE a NEW WORKSPACE
+	{
+		key = "S", -- Mayúscula S
+		mods = "LEADER|SHIFT",
+		action = act.PromptInputLine({
+			description = wezterm.format({
+				{ Attribute = { Intensity = "Bold" } },
+				{ Foreground = { Color = "#66d9ef" } },
+				{ Text = "Enter name for new workspace: " },
+			}),
+			action = wezterm.action_callback(function(window, pane, line)
+				if line then
+					window:perform_action(
+						act.SwitchToWorkspace({
+							name = line,
+						}),
+						pane
+					)
+				end
+			end),
+		}),
+	},
+	-- RENAME ACTUAL WORKSPACE
+	-- Añadir esto a config.keys
+	{
+		key = "$",
+		mods = "LEADER|SHIFT",
+		action = act.PromptInputLine({
+			description = "Enter new name for current workspace:",
+			action = wezterm.action_callback(function(window, pane, line)
+				if line then
+					wezterm.mux.rename_workspace(window:active_workspace(), line)
+				end
+			end),
+		}),
+	},
 	-- OPCIÓN 2: EDIT EN PESTAÑA NUEVA (Shift + E)
 	{
 		key = "E",
@@ -264,5 +345,51 @@ config.key_tables = {
 		{ key = "u", mods = "CTRL", action = act.CopyMode("ClearPattern") },
 	},
 }
+
+-- ==========================================================
+-- 4. MUX STARTUP (Optimized System Layout)
+-- ==========================================================
+
+wezterm.on("mux-startup", function()
+	-- 1. WORKSPACE: SYSTEM
+	local _, system_pane, system_window = wezterm.mux.spawn_window({
+		workspace = "system",
+	})
+	system_window:set_title("Architect Control Center")
+
+	-- Lanzar Apps GUI y Mantenimiento
+	system_pane:send_text("ob &\n")
+	system_pane:send_text("tuta &\n")
+	system_pane:send_text("yay -Syu\n")
+
+	-- 2. SPLIT INFERIOR (Monitoreo)
+	local btm_pane = system_pane:split({
+		direction = "Bottom",
+		size = 0.4,
+	})
+	btm_pane:send_text("btm\n")
+
+	-- 3. SPLIT DERECHA DEL MONITOREO (Auditoría de Disco)
+	local disk_pane = btm_pane:split({
+		direction = "Right",
+		size = 0.5,
+	})
+	-- Ejecutamos nuestro alias 'audit' (o el comando directo si prefieres)
+	disk_pane:send_text("dust -d 1 -n 15 ~\n")
+
+	-- 4. PESTAÑA DE COMUNICACIÓN (Mail)
+	local mail_tab = system_window:spawn_tab({})
+	mail_tab:set_title("Mail")
+	mail_tab:active_pane():send_text("protonmail-bridge --no-window &\n")
+	mail_tab:active_pane():send_text("betterbird &\n")
+
+	-- 5. WORKSPACE: DEV
+	wezterm.mux.spawn_window({
+		workspace = "dev",
+		cwd = os.getenv("HOME") .. "/code",
+	})
+
+	wezterm.mux.set_active_workspace("system")
+end)
 
 return config

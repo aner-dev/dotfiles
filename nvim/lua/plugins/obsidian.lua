@@ -1,3 +1,4 @@
+-- obsidian.lua
 return {
   "Obsidian-Nvim/obsidian.nvim",
   ft = "markdown",
@@ -6,11 +7,11 @@ return {
     workspaces = {
       {
         name = "pkm",
-        path = "~/obsidian/pkm", -- Asegúrate de que esta ruta sea correcta
+        path = "~/documents/obsidian/pkm",
       },
       {
         name = "tests",
-        path = "~/obsidian/tests/",
+        path = "~/documents/obsidian/tests/",
       },
     },
     ---@param title string|?
